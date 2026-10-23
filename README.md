@@ -1,5 +1,5 @@
 ## Setup
-1. Git clone this repository into your Unit 1 investigate folder.
+1. Git clone this repository into your Unit 2 folder.
 2. Create a new file called while_loop_investigate.py
 
 ## Instructions
