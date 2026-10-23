@@ -1,0 +1,55 @@
+name: Autograding Tests
+
+on:
+  push:
+  workflow_dispatch:
+  repository_dispatch:
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Header comments
+        id: header-comments
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Header comments
+          setup-command: ""
+          command: pytest test_while_loop_investigate.py::test_header_comments
+          timeout: 5
+          max-score: 20
+
+      - name: Program output
+        id: program-output
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Program output
+          setup-command: ""
+          command: pytest test_while_loop_investigate.py::test_output
+          timeout: 5
+          max-score: 80
+
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          HEADER-COMMENTS_RESULTS: "${{ steps.header-comments.outputs.result }}"
+          PROGRAM-OUTPUT_RESULTS: "${{ steps.program-output.outputs.result }}"
+        with:
+          runners: header-comments,program-output
